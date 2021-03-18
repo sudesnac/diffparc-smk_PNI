@@ -177,7 +177,7 @@ rule run_probtrack:
         probtrack_dir = directory(bids(root='results/diffparc',subject='{subject}',label='{seed}',from_='{template}',suffix='probtrack'))
     threads: 8
     resources:
-        mem_mb = 32000,
+        mem_mb = 8000,
         time = 30, #30 mins
         gpus = 1 #1 gpu
     log: 'logs/run_probtrack/sub-{subject}_{seed}_{template}.log'
@@ -247,11 +247,23 @@ rule spectral_clustering:
         max_k = config['max_k']
     output:
         cluster_k = expand(bids(root='results/diffparc',template='{template}',label='{seed}',from_='group',method='spectralcosine',k='{k}',suffix='dseg.nii.gz'),k=range(2,config['max_k']+1),allow_missing=True)
+    resources:
+        mem_mb = 64000
     log: 'logs/spectral_clustering/{seed}_{template}.log'
     conda: '../envs/sklearn.yml'
     group: 'group1'
     script: '../scripts/spectral_clustering.py'
         
+#sorting the cluster label by AP, sorted = desc
+rule sort_cluster_label:
+    input:
+        seg = bids(root='results/diffparc',template='{template}',label='{seed}',from_='group',method='spectralcosine',k='{k}',suffix='dseg.nii.gz')
+    output:
+        seg = bids(root='results/diffparc',template='{template}',label='{seed}',from_='group',method='spectralcosine',k='{k}',desc='sorted',suffix='dseg.nii.gz'),
+    container: config['singularity']['neuroglia']
+    group: 'group1'
+    shell:
+        'workflow/scripts/sort_labels_by_ap.sh {input.seg} {output.seg} {wildcards.k}'
  
-  
+
 

@@ -41,7 +41,7 @@ targets_dseg_tsv: resources/label-hcpmmp180_dseg.tsv
 targets_atlas_name: hcpmmp180 #must be [a-zA-Z0-9]+
 
 #bedpost
-fsl_bedpost_dir: /project/6007967/akhanf/projects/hcp/HCP_1200_T1w_Diffusion_FS
+fsl_bedpost_dir: /project/6050199/ext-data/hcp1200/HCP_1200_T1w_Diffusion_FS
 bedpost_mean_s0_samples: '{subject}/T1w/Diffusion.bedpostX/mean_S0samples.nii.gz'
 bedpost_merged_prefix: '{subject}/T1w/Diffusion.bedpostX/merged'
 
